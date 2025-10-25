@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>xPudgy — Landing (Tokenomics separated, links fixed, persistent iceberg)</title>
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>
+<style>
+:root{
+  --mvx-a:#6A00FF; --mvx-b:#FF2D95; --mvx-c:#00E1FF;
+  --bg-0:#031026; --bg-1:#07102a; --ui:#eaf3ff; --muted:#bcd8ff;
+  --card-glass: rgba(255,255,255,0.02);
+  --card-glow: rgba(106,0,255,0.06);
+  --maxw:1360px; --mono:"SFMono-Regular",Menlo,Monaco,"Roboto Mono",monospace;
+  --accent: linear-gradient(90deg,var(--mvx-b),var(--mvx-c));
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg-0),var(--bg-1));color:var(--ui);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;scroll-behavior:smooth}
+a{color:inherit;text-decoration:none}
+.topbar{
+  position:sticky;top:12px;z-index:1400;max-width:var(--maxw);margin:12px auto;padding:12px 18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:linear-gradient(180deg,rgba(255,255,255,0.012),transparent);
+  border-radius:12px;backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,0.02);
+  transition:transform .18s ease,box-shadow .2s ease;
+}
+.topbar.scrolled{ transform: translateY(-4px); box-shadow: 0 8px 32px rgba(2,6,16,0.5); }
+.brand{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:linear-gradient(90deg,var(--mvx-a),var(--mvx-b));color:#041026;font-weight:900}
+.brand .logo{width:36px;height:36px;border-radius:8px;background:linear-gradient(90deg,var(--mvx-a),var(--mvx-c));display:inline-block}
+.nav{display:flex;gap:8px;align-items:center}
+.nav a{padding:8px 10px;border-radius:10px;color:var(--muted);font-weight:700;transition:color .14s,background .14s}
+.nav a:hover{color:var(--ui);background:rgba(255,255,255,0.02)}
+.btn-primary{padding:9px 12px;border-radius:10px;background:var(--accent);color:#041026;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(106,0,255,0.06)}
+.btn-ghost{padding:8px 10px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);cursor:pointer}
+.burger{display:none;background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px;border-radius:8px;color:var(--muted);cursor:pointer}
+
+.site{max-width:var(--maxw);margin:20px auto;padding:24px;display:grid;grid-template-columns:1fr 380px;gap:20px;position:relative;z-index:30}
+@media(max-width:1100px){.site{grid-template-columns:1fr;padding:14px}}
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,0.012),rgba(255,255,255,0.006));
+  padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.02);
+  box-shadow: 0 10px 30px rgba(2,6,16,0.45); transition:transform .26s cubic-bezier(.2,.9,.2,1),box-shadow .18s;
+}
+.card:hover{ transform: translateY(-6px); box-shadow:0 18px 48px rgba(2,6,16,0.55) }
+.section-title{font-weight:900;font-size:16px;margin-bottom:8px}
+.lead{color:var(--muted);line-height:1.45}
+.small{color:var(--muted);font-size:13px}
+.mono{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.logo-wrap{width:84px;height:84px;border-radius:12px;background:linear-gradient(90deg,var(--mvx-a),var(--mvx-c));display:grid;place-items:center;overflow:hidden;position:relative}
+.ticker{position:absolute;right:8px;bottom:8px;background:#ffffffdb;color:#041026;padding:6px 8px;border-radius:8px;font-weight:900;font-size:12px}
+.tag{padding:6px 10px;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.006));border:1px solid rgba(255,255,255,0.02);font-weight:800;color:var(--ui);backdrop-filter:blur(6px)}
+.ice-layers{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:0.14}
+
+/* Iceberg wrapper persistent through scroll */
+#iceberg-wrap{position:fixed;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;opacity:1}
+
+/* iceberg shapes style */
+.iceberg-svg{position:absolute;will-change:transform,opacity;filter:blur(0.2px);opacity:0.18}
+
+/* cards specific styles for tokenomics / use cases separation */
+.token-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:900px){ .token-grid{grid-template-columns:1fr} }
+#tokenomicsCard .content, #usecasesCard .content{
+  padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.006),transparent);border:1px solid rgba(255,255,255,0.01)
+}
+#tokenomicsCard .metric{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:rgba(255,255,255,0.01);margin-bottom:8px}
+#tokenomicsCard .metric strong{font-size:15px}
+#usecasesCard ul{margin:0;padding-left:18px}
+
+.canvas-frame{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border-radius:10px;padding:8px;display:flex;justify-content:center;align-items:center;min-height:220px}
+canvas{border-radius:8px;max-width:100%;display:block;height:auto}
+.ctrl{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);color:var(--ui);font-weight:800;user-select:none;touch-action:none}
+
+.roadmap-list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.roadmap-item{padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent);cursor:pointer;border:1px solid rgba(255,255,255,0.02);display:flex;justify-content:space-between;align-items:center}
+.roadmap-item .meta{opacity:0.9}
+.roadmap-detail{margin-top:8px;padding:12px;border-left:3px solid rgba(255,255,255,0.03);display:none;background:rgba(255,255,255,0.01);border-radius:6px}
+.roadmap-item.open + .roadmap-detail{display:block}
+.progress{height:8px;border-radius:999px;background:rgba(255,255,255,0.03);overflow:hidden;width:140px}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--mvx-a),var(--mvx-b),var(--mvx-c));width:0%}
+
+/* modal fullscreen */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(2,6,16,0.85),rgba(2,6,16,0.92));z-index:2200;padding:20px}
+.modal.open{display:flex}
+.modal-inner{width:100%;max-width:1400px;background:linear-gradient(180deg,#021226,#061231);border-radius:12px;padding:12px;display:flex;flex-direction:column}
+.modal-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px}
+.modal-close{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--ui);padding:8px 10px;border-radius:10px}
+.modal-canvas-wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:8px;min-height:320px}
+.modal canvas{width:100%;height:100%;max-height:84vh;object-fit:contain;border-radius:8px}
+
+/* responsive burger */
+@media(max-width:780px){
+  .nav{display:none}
+  .burger{display:inline-flex}
+  #mobileMenu{display:none}
+  .site{grid-template-columns:1fr}
+}
+
+/* focus */
+:focus{outline:3px solid rgba(106,0,255,0.12);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<!-- iceberg persistent gradient shapes: colors follow page palette and stay visible across scroll -->
+<div id="iceberg-wrap" aria-hidden="true">
+  <!-- big left -->
+  <svg id="iceberg-1" class="iceberg-svg" style="left:-8%;top:6%;width:70vw;" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <linearGradient id="gradPageA" x1="0" x2="1"><stop offset="0%" stop-color="#6A00FF"/><stop offset="100%" stop-color="#00E1FF"/></linearGradient>
+      <filter id="blurBig"><feGaussianBlur stdDeviation="28"/></filter>
+    </defs>
+    <path d="M0,280 C120,140 320,40 520,80 C640,110 760,40 980,160 L1160,300 L0,300 Z" fill="url(#gradPageA)" filter="url(#blurBig)" opacity="0.46"/>
+  </svg>
+
+  <!-- center faint -->
+  <svg id="iceberg-2" class="iceberg-svg" style="right:-6%;top:36%;width:52vw;" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice">
+    <defs><filter id="blurMid"><feGaussianBlur stdDeviation="22"/></filter></defs>
+    <path d="M0,260 C120,140 300,60 520,90 C720,120 860,70 1180,200 L1180,320 L0,320 Z" fill="#ffffff12" filter="url(#blurMid)" opacity="0.32"/>
+  </svg>
+
+  <!-- bottom subtle -->
+  <svg id="iceberg-3" class="iceberg-svg" style="left:6%;bottom:4%;width:40vw;" viewBox="0 0 1200 360" preserveAspectRatio="xMidYMid slice">
+    <defs><filter id="blurSmall"><feGaussianBlur stdDeviation="16"/></filter></defs>
+    <path d="M0,260 C140,120 340,50 540,90 C760,140 900,80 1200,200 L1200,320 L0,320 Z" fill="#ffffff0d" filter="url(#blurSmall)" opacity="0.28"/>
+  </svg>
+</div>
+
+<header class="topbar" role="banner" id="topbar">
+  <div style="display:flex;align-items:center;gap:12px">
+    <div class="brand" aria-hidden="false">
+      <span class="logo" aria-hidden="true"></span>
+      <div style="margin-left:8px;font-weight:900">xPudgy</div>
+    </div>
+
+    <nav class="nav" aria-label="Primary navigation">
+      <a id="navHome" href="#section-token">Home</a>
+      <a id="navTokenomics" href="#section-usage">Tokenomics</a>
+      <a id="navRoadmap" href="#section-roadmap">Roadmap</a>
+      <a id="navPlay" href="#game">Play</a>
+    </nav>
+
+    <button id="burgerBtn" class="burger" aria-label="Open menu">☰</button>
+  </div>
+
+  <div style="display:flex;gap:8px;align-items:center">
+    <a id="githubTop" class="btn-ghost" href="#" target="_blank">GitHub</a>
+    <a id="twitterTop" class="btn-ghost" href="#" target="_blank">Twitter/X</a>
+    <a id="discordTop" class="btn-ghost" href="#" target="_blank">Discord</a>
+    <button id="explorerDataBtn" class="btn-ghost" title="Open Explorer">Explorer data</button>
+    <button id="openModalBtn" class="btn-primary">Play Fullscreen</button>
+  </div>
+</header>
+
+<!-- mobile menu -->
+<div id="mobileMenu" style="max-width:var(--maxw);margin:8px auto;padding:12px;z-index:50;position:relative;">
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <a class="btn-ghost" href="#section-token">Home</a>
+    <a class="btn-ghost" href="#section-usage">Tokenomics</a>
+    <a class="btn-ghost" href="#section-roadmap">Roadmap</a>
+    <a class="btn-ghost" href="#game">Play</a>
+  </div>
+</div>
+
+<main class="site" role="main" aria-live="polite">
+  <section>
+
+    <!-- Token header -->
+    <div id="section-token" class="card" aria-labelledby="token-heading">
+      <div style="display:flex;gap:18px;align-items:flex-start">
+        <div class="logo-wrap" style="width:84px;height:84px;">
+          <div style="width:68px;height:68px;border-radius:10px;background:linear-gradient(90deg,var(--mvx-b),var(--mvx-c));display:grid;place-items:center;font-weight:900">xP</div>
+          <div class="ticker">xP</div>
+        </div>
+
+        <div style="flex:1">
+          <div id="token-heading" class="section-title">xPudgy (xP)</div>
+          <!-- coin description in separate stable container -->
+          <div id="coinDescription" style="margin-top:10px;padding:14px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.006),transparent);border:1px solid rgba(255,255,255,0.01)">
+            <div class="lead" style="margin:0">
+              xP is the native utility token of xPudgy Icelands. Core uses include shop purchases that burn a portion of tokens, staking for rewards and access, DAO governance, and game mechanics tied to island conquest.
+            </div>
+          </div>
+
+          <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+            <div class="tag">Shop Burn</div>
+            <div class="tag">Staking</div>
+            <div class="tag">Governance</div>
+            <div class="tag">Conquest</div>
+          </div>
+        </div>
+
+        <div style="min-width:220px;text-align:right">
+          <div class="mono" id="priceDisplay">Price: —</div>
+          <div style="margin-top:12px;display:flex;gap:8px;justify-content:flex-end">
+            <button id="buyDexBtn" class="btn-primary">DexScreener</button>
+            <button id="buyOneBtn" class="btn-primary" style="background:linear-gradient(90deg,var(--mvx-a),var(--mvx-c))">OneDex</button>
+          </div>
+          <div style="margin-top:12px;display:flex;justify-content:flex-end">
+            <button id="explorerDataBtnCard" class="btn-ghost">Explorer data</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px" class="token-grid">
+        <!-- Tokenomics card -->
+        <div id="tokenomicsCard" class="card" style="padding:12px">
+          <div class="section-title">Tokenomics (Summary)</div>
+          <div class="content" aria-hidden="false">
+            <div class="small">On-chain distribution snapshot and key metrics.</div>
+            <div style="margin-top:10px">
+              <div class="metric"><div><strong>Max Supply</strong></div><div class="mono">1,000,000,000</div></div>
+              <div class="metric"><div><strong>Circulating (est.)</strong></div><div id="circulating" class="mono">—</div></div>
+              <div class="metric"><div><strong>Holders</strong></div><div id="holdersCount" class="mono">—</div></div>
+              <div class="metric"><div><strong>Active Accounts</strong></div><div id="activeAccounts" class="mono">—</div></div>
+              <div class="metric"><div><strong>Top holder (sample)</strong></div><div id="topHolderPct" class="mono">—</div></div>
+            </div>
+            <div style="margin-top:12px" class="small">Click the Explorer button to open live accounts view and attempt a best-effort refresh.</div>
+          </div>
+        </div>
+
+        <!-- Use cases card -->
+        <div id="usecasesCard" class="card" style="padding:12px">
+          <div class="section-title">Use Cases</div>
+          <div class="content">
+            <div class="small">Concrete product integrations where xP is consumed or required.</div>
+            <div style="margin-top:10px">
+              <ul class="small">
+                <li>Shop burns for rare items and cosmetics (deflationary mechanic)</li>
+                <li>Staking programs with tiered rewards and access passes</li>
+                <li>Access gating for conquest islands, missions and tournaments</li>
+                <li>Governance: on-chain proposals and treasury allocation</li>
+              </ul>
+            </div>
+            <div style="margin-top:10px" class="small">These use cases will be rolled out per roadmap milestones.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tokenomics detailed -->
+    <div id="section-usage" class="card" style="margin-top:18px">
+      <div class="section-title">Detailed Tokenomics</div>
+      <div class="small" style="margin-top:8px">Vesting, burn rates, staking parameters and supply breakdown (editable).</div>
+      <div style="margin-top:12px" class="small">
+        <ul>
+          <li><strong>Supply breakdown:</strong> Team allocation, community rewards, liquidity, reserves, burns.</li>
+          <li><strong>Burn mechanics:</strong> Shop purchases trigger an automatic burn percentage to supply.</li>
+          <li><strong>Staking:</strong> Multiple term lengths (30/90/180 days) with proportional APR tiers and NFT boost multipliers.</li>
+          <li><strong>Governance:</strong> Snapshot-based proposals weighted by delegated stake.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Roadmap -->
+    <div id="section-roadmap" class="card" style="margin-top:18px">
+      <div class="section-title">Roadmap</div>
+      <div class="small" style="margin-top:6px">Click a milestone to expand. Use "Advance progress" for demo.</div>
+      <div id="roadmapList" class="roadmap-list"></div>
+    </div>
+
+    <!-- Game preview -->
+    <div id="game" class="card canvas-wrap" style="margin-top:18px">
+      <div class="section-title">Mini-game — Runner (alpha)</div>
+      <div class="small" style="margin-top:6px">Controls: ArrowLeft/ArrowRight, Up/W = jump, Space = smash. Touch buttons and keyboard supported.</div>
+
+      <div class="canvas-frame" style="margin-top:12px">
+        <canvas id="gamePreview" width="760" height="320" aria-label="xPudgy Runner preview"></canvas>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button id="playFullscreen" class="btn-primary">Play Fullscreen</button>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <button id="leftBtn" class="ctrl" aria-label="left">◀</button>
+          <button id="jumpBtn" class="ctrl" aria-label="jump">▲</button>
+          <button id="smashBtn" class="ctrl" aria-label="smash">⬤</button>
+          <button id="rightBtn" class="ctrl" aria-label="right">▶</button>
+          <button id="restartBtn" class="ctrl" aria-label="restart">Restart</button>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <aside>
+    <div class="card">
+      <div class="section-title">Quick token card</div>
+      <div class="small" style="margin-top:8px">Snapshot & quick links</div>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:12px">
+        <div class="logo-wrap" style="width:64px;height:64px"><div style="width:48px;height:48px;border-radius:8px;background:linear-gradient(90deg,var(--mvx-a),var(--mvx-b));display:grid;place-items:center;font-weight:800">xP</div></div>
+        <div>
+          <div style="font-weight:800">xPudgy (xP)</div>
+          <div class="small">Utility token — Icelands</div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px"><button id="buyAsideBtn" class="btn-primary" style="width:100%">Buy xP (OneDex)</button></div>
+
+      <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+        <a id="ghAside" class="btn-ghost" href="#" target="_blank">GitHub</a>
+        <a id="twAside" class="btn-ghost" href="#" target="_blank">Twitter/X</a>
+        <a id="dcAside" class="btn-ghost" href="#" target="_blank">Discord</a>
+        <a id="explorerAside" class="btn-ghost" href="#" target="_blank">Explorer</a>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="section-title">Priorities</div>
+      <div class="small" style="margin-top:8px">Finalize shop burn · Staking alpha · DAO tooling · Mobile UX polish.</div>
+    </div>
+  </aside>
+</main>
+
+<!-- fullscreen modal -->
+<div id="gameModal" class="modal" role="dialog" aria-modal="true" aria-label="Fullscreen game modal">
+  <div class="modal-inner" id="modalInner">
+    <div class="modal-toolbar">
+      <div style="display:flex;flex-direction:column">
+        <div style="font-weight:800">xPudgy — Runner (Fullscreen)</div>
+        <div class="small">Up/W = jump · Space = dash/smash</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button id="enterFsBtn" class="btn-primary">Enter Fullscreen</button>
+        <button id="closeModalBtn" class="modal-close">Close</button>
+      </div>
+    </div>
+
+    <div class="modal-canvas-wrap">
+      <canvas id="gameCanvas" width="1280" height="640" aria-label="xPudgy Runner fullscreen"></canvas>
+    </div>
+  </div>
+</div>
+
+<footer style="max-width:var(--maxw);margin:20px auto;text-align:center;color:var(--muted);font-size:13px;padding-bottom:28px;position:relative;z-index:30">
+  Explorer: https://explorer.multiversx.com/tokens/XPUDGY-6e28c2/accounts
+</footer>
+
+<script>
+/* -----------------------
+   Links & wiring (fixed)
+   ----------------------- */
+/* Correct addresses provided earlier; updated here for all social and quick links */
+const LINKS = {
+  dexScreener: "https://dexscreener.com/multiversx/erd1qqqqqqqqqqqqqpgqqz6vp9y50ep867vnr296mqf3dduh6guvmvlsu3sujc-XPUDGFUN-0bbceb",
+  oneDex: "https://swap.onedex.app/swap?firstToken=XPUDGY-6e28c2&secondToken=ONE-f9954f&state=Pro&type=simple",
+  explorerAccounts: "https://explorer.multiversx.com/tokens/XPUDGY-6e28c2/accounts",
+  github: "https://github.com/xpudgy",
+  twitter: "https://x.com/xpudgy_icelands?t=2qbK5xfPaf4kINDMSPMJrw&s=09",
+  discord: "https://discord.gg/sHBqXr2tr"
+};
+
+/* set href for anchors that had placeholders */
+const setHref = (id, url) => { const el = document.getElementById(id); if(el) el.href = url; };
+setHref('dexScreenerLink', LINKS.dexScreener);
+setHref('oneDexLink', LINKS.oneDex);
+setHref('explorerLink', LINKS.explorerAccounts);
+
+/* Ensure header quick anchors open the right place or external pages */
+const attachOpen = (id, url) => { const el = document.getElementById(id); if(!el) return; el.addEventListener('click', (e) => { e.preventDefault(); window.open(url,'_blank','noopener'); }); };
+attachOpen('buyDexBtn', LINKS.dexScreener);
+attachOpen('buyOneBtn', LINKS.oneDex);
+attachOpen('buyAsideBtn', LINKS.oneDex);
+
+/* Social and explorer anchors */
+['ghAside','twAside','dcAside','githubTop','twitterTop','discordTop','explorerAside'].forEach(id=>{
+  const el = document.getElementById(id); if(!el) return;
+  if(id.toLowerCase().includes('github')) el.href = LINKS.github;
+  if(id.toLowerCase().includes('twitter')) el.href = LINKS.twitter;
+  if(id.toLowerCase().includes('discord')) el.href = LINKS.discord;
+  if(id.toLowerCase().includes('explorer')) el.href = LINKS.explorerAccounts;
+});
+
+/* Also wire nav anchors to be explicit (avoid any accidental missing href) */
+document.getElementById('navHome') && document.getElementById('navHome').setAttribute('href', '#section-token');
+document.getElementById('navTokenomics') && document.getElementById('navTokenomics').setAttribute('href', '#section-usage');
+document.getElementById('navRoadmap') && document.getElementById('navRoadmap').setAttribute('href', '#section-roadmap');
+document.getElementById('navPlay') && document.getElementById('navPlay').setAttribute('href', '#game');
+
+/* -----------------------
+   Burger + one-page scroll
+   ----------------------- */
+const burgerBtn = document.getElementById('burgerBtn'), mobileMenu = document.getElementById('mobileMenu');
+burgerBtn.addEventListener('click', ()=> { mobileMenu.style.display = mobileMenu.style.display === 'block' ? 'none' : 'block'; });
+mobileMenu.querySelectorAll('a[href^="#"]').forEach(a=> a.addEventListener('click', e=>{ e.preventDefault(); const t=document.querySelector(a.getAttribute('href')); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); mobileMenu.style.display='none'; }));
+document.querySelectorAll('.nav a').forEach(a=> a.addEventListener('click', e=>{ e.preventDefault(); const t=document.querySelector(a.getAttribute('href')); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); }));
+
+/* topbar subtle shrink on scroll */
+const topbar = document.getElementById('topbar');
+window.addEventListener('scroll', () => {
+  const s = window.scrollY;
+  if(s > 12) topbar.classList.add('scrolled'); else topbar.classList.remove('scrolled');
+});
+
+/* -----------------------
+   Explorer button refresh (best-effort)
+   ----------------------- */
+const explorerBtns = [document.getElementById('explorerDataBtn'), document.getElementById('explorerDataBtnCard')];
+async function refreshExplorer(openWindow){
+  const snapshotEl = document.getElementById('liveSnapshot');
+  const activeEl = document.getElementById('activeAccounts');
+  const holdersEl = document.getElementById('holdersCount');
+  const topHolderEl = document.getElementById('topHolderPct');
+  if(snapshotEl) snapshotEl.innerText = 'Refreshing explorer data…';
+  try{
+    const r = await fetch(LINKS.explorerAccounts, {cache:'no-cache', mode:'cors'});
+    if(!r.ok){ if(snapshotEl) snapshotEl.innerText = 'CORS or network blocked direct fetch; opening Explorer.'; if(openWindow) window.open(LINKS.explorerAccounts,'_blank','noopener'); return; }
+    const t = await r.text();
+    const active = (t.match(/Active Accounts[^0-9]*([\d,]+)/i)||[])[1];
+    const holders = (t.match(/Holders[^0-9]*([\d,]+)/i)||[])[1];
+    const top = (t.match(/Top holder[^%]*([\d.]+%)/i)||[])[1];
+    if(activeEl) activeEl.innerText = active ? active.replace(/,/g,'') : 'n/a';
+    if(holdersEl) holdersEl.innerText = holders ? holders.replace(/,/g,'') : 'n/a';
+    if(topHolderEl) topHolderEl.innerText = top ? top : 'n/a';
+    if(snapshotEl) snapshotEl.innerText = 'Explorer snapshot refreshed (best-effort).';
+    if(openWindow) window.open(LINKS.explorerAccounts,'_blank','noopener');
+  }catch(err){
+    if(snapshotEl) snapshotEl.innerText = 'Fetch error; opening Explorer in new tab.';
+    if(openWindow) window.open(LINKS.explorerAccounts,'_blank','noopener');
+  }
+}
+explorerBtns.forEach(b=> { if(!b) return; b.addEventListener('click', ()=> refreshExplorer(true)); });
+const explorerLinkEl = document.getElementById('explorerLink');
+if(explorerLinkEl) explorerLinkEl.addEventListener('click', ()=> window.open(LINKS.explorerAccounts,'_blank','noopener'));
+refreshExplorer(false);
+
+/* -----------------------
+   Roadmap rendering (preserved)
+   ----------------------- */
+const roadmap = [
+  { id:'r0', title:'Phase 0 — Launch', eta:'Now', progress:88, details:[
+    'Landing & brand polish',
+    'Pair listed on DexScreener',
+    'OneDex pool provisioned',
+    'Community launch rewards'
+  ]},
+  { id:'r1', title:'Phase 1 — Engagement', eta:'1–3 months', progress:42, details:[
+    'NFT gallery & burn shop',
+    'Mini-games and leaderboards',
+    'Missions & retention',
+    'Mobile UX polish'
+  ]},
+  { id:'r2', title:'Phase 2 — Staking & Alpha', eta:'3–6 months', progress:16, details:[
+    'Staking contracts & UI',
+    'Conquest alpha (islands)',
+    'Tournaments & seasons',
+    'Economic tuning'
+  ]},
+  { id:'r3', title:'Phase 3 — DAO & Scale', eta:'6–12 months', progress:4, details:[
+    'DAO tooling & treasury',
+    'Creator SDK & marketplace',
+    'Multi-chain integrations'
+  ]}
+];
+function renderRoadmap(){
+  const root = document.getElementById('roadmapList'); if(!root) return; root.innerHTML = '';
+  roadmap.forEach(item=>{
+    const row = document.createElement('div'); row.className='roadmap-item'; row.tabIndex=0; row.dataset.id=item.id;
+    row.innerHTML = `<div><strong>${item.title}</strong><div class="small">${item.details.slice(0,2).join(' · ')}</div></div>
+      <div class="meta" style="text-align:right"><div class="small">${item.eta}</div><div style="margin-top:6px" class="progress"><i style="width:${item.progress}%"></i></div></div>`;
+    const detail = document.createElement('div'); detail.className='roadmap-detail'; detail.dataset.id=item.id;
+    detail.innerHTML = `<div style="font-weight:800">Deliverables</div><ul style="margin:8px 0 0 18px">${item.details.map(d=>`<li>${d}</li>`).join('')}</ul>
+      <div style="margin-top:8px" class="small">Progress: <strong>${item.progress}%</strong> · ETA: ${item.eta}</div>
+      <div style="margin-top:10px"><button class="btn-ghost" data-action="advance" data-id="${item.id}">Advance progress</button></div>`;
+    root.appendChild(row); root.appendChild(detail);
+    row.addEventListener('click', ()=> {
+      document.querySelectorAll('.roadmap-item').forEach(i=>i.classList.remove('open'));
+      document.querySelectorAll('.roadmap-detail').forEach(d=>d.style.display='none');
+      row.classList.add('open'); detail.style.display='block'; detail.scrollIntoView({behavior:'smooth',block:'center'});
+    });
+    row.addEventListener('keydown', e=> { if(e.key==='Enter'||e.key===' ') row.click(); });
+  });
+  document.querySelectorAll('.roadmap-detail button[data-action="advance"]').forEach(btn=>{
+    btn.addEventListener('click', ()=> {
+      const id = btn.dataset.id; const it = roadmap.find(r=>r.id===id); if(!it) return; it.progress = Math.min(100, it.progress + 8); renderRoadmap();
+    });
+  });
+}
+renderRoadmap();
+
+/* -----------------------
+   Game engine (complete, preserved and operational)
+   - createRunner factory, preview instance, modal instance
+   - identical to previously validated engine
+   ----------------------- */
+function createRunnerEngine(W,H){
+  const G = H - 96; const gravity = 1.14;
+  function make(){
+    let player, obstacles, coins, particles, hp, score, dist, lvl, running;
+    function reset(){
+      player={x:140,y:G-64,w:48,h:64,vx:0,vy:0,facing:1,grounded:true,dash:0};
+      obstacles=[]; coins=[]; particles=[]; hp=100; score=0; dist=0; lvl=1; running=true;
+      for(let i=0;i<6;i++){ const x=1000+i*260+Math.random()*120; if(Math.random()<0.12) obstacles.push({x,w:120+Math.random()*60,h:0,type:'hole'}); else{ const h=28+Math.random()*72; obstacles.push({x,w:44+Math.random()*86,h,type:'iceberg'}); if(Math.random()<0.78) coins.push({x:x+30+Math.random()*80,y:G-h-34-(Math.random()>0.6?40:0),taken:false}); } }
+      return state();
+    }
+    function state(){ return { player, obstacles, coins, particles, hp, score, dist, running }; }
+    function rect(a,b,c,d,e,f,g,h){ return a < e+g && a+c > e && b < f+h && b+d > f; }
+    function emitParticles(x,y,colors){ for(let i=0;i<12;i++) particles.push({ x,y,vx:(Math.random()-0.5)*3.2,vy:-Math.random()*3-1.2,life:36,c:colors[Math.floor(Math.random()*colors.length)] }); }
+    function spawn(){ const last=obstacles.length?obstacles[obstacles.length-1].x:1000; const gap=160+Math.random()*140-Math.min(dist/900,90); const x=last+gap+Math.random()*100; if(Math.random()<0.12) obstacles.push({x,w:110+Math.random()*60,h:0,type:'hole'}); else{ const h=28+Math.random()*72; obstacles.push({x,w:44+Math.random()*86,h,type:'iceberg'}); if(Math.random()<0.78) coins.push({x:x+30+Math.random()*80,y:G-h-34-(Math.random()>0.6?40:0),taken:false}); } }
+    function step(keys){
+      if(!player) reset();
+      if(keys['ArrowLeft']){ player.vx=Math.max(player.vx-0.85,-6.5); player.facing=-1; } else if(keys['ArrowRight']){ player.vx=Math.min(player.vx+0.85,6.5); player.facing=1; } else player.vx*=0.86;
+      if((keys['ArrowUp']||keys['KeyW']) && player.grounded){ player.vy=-15; player.grounded=false; }
+      const pressingSmash=!!(keys['Space']||keys[' ']);
+      if(pressingSmash && player.dash<=0){
+        if(player.grounded){
+          obstacles = obstacles.filter(o=>{ if(o.type==='iceberg' && (o.x < player.x+220) && (o.x+o.w > player.x-6)){ emitParticles(o.x+o.w/2, G - o.h/2, ['#FFDF6B','#FFD67A','#FFB84A']); return false; } return true; });
+        } else { player.vx += 16*player.facing; hp = Math.max(0, hp-6); }
+        player.dash = 26;
+      }
+      if(player.dash>0) player.dash--;
+      player.vy += gravity * 0.64; player.x += player.vx; player.y += player.vy;
+      if(player.y > G + 120){ hp=0; running=false; }
+      if(player.y + player.h >= G){ player.y = G - player.h; player.vy = 0; player.grounded = true; }
+      if(player.x < 8) player.x = 8; if(player.x > W - player.w - 8) player.x = W - player.w - 8;
+      const speed = 2.6 + Math.min(dist/1000,7.2);
+      obstacles.forEach(o=> o.x -= speed); coins.forEach(c=> c.x -= speed);
+      if(obstacles.length && obstacles[0].x + obstacles[0].w < -160) obstacles.shift(), spawn();
+      if(coins.length && coins[0].x < -120) coins.shift();
+      for(const o of obstacles){
+        if(o.type==='hole') continue;
+        const topY = G - o.h; const horiz = player.x < o.x + o.w && player.x + player.w > o.x; const landing = (player.y + player.h <= topY + 12) && (player.vy >= -6);
+        if(horiz && landing && player.y + player.h >= topY - 4){ player.y = topY - player.h; player.vy = 0; player.grounded = true; player.vx *= 0.8; continue; }
+        if(rect(player.x,player.y,player.w,player.h,o.x,G-o.h,o.w,o.h)){ if(!(pressingSmash && player.grounded)){ const dmg=Math.min(60,10+Math.floor(o.w/18)); hp -= dmg; player.vx *= 0.6; player.x -= 6*player.facing; if(hp<=0) running=false; } }
+      }
+      for(const c of coins){ if(c.taken) continue; if(rect(player.x,player.y,player.w,player.h,c.x,c.y,14,14)){ c.taken=true; emitParticles(c.x+6,c.y+6,['#FFD67A','#FFDF6B']); } }
+      dist += speed * 0.06; score += 0.08 + Math.min(dist/1400,1.6);
+      for(const p of particles){ p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life--; } particles = particles.filter(p=>p.life>0);
+      return { player, obstacles, coins, particles, hp, score, dist, running };
+    }
+    function renderTo(ctx, st){
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle='#0ea7ff'; ctx.fillRect(0,0,W,H);
+      ctx.fillStyle='#2e9bff'; ctx.fillRect(0,G,W,H-G);
+      for(const c of st.coins){ if(c.taken) continue; ctx.fillStyle='#ffd44d'; ctx.fillRect(Math.floor(c.x),Math.floor(c.y),14,14); ctx.fillStyle='#ffc43d'; ctx.fillRect(Math.floor(c.x)+3,Math.floor(c.y)+3,8,8); }
+      for(const o of st.obstacles){ if(o.type==='hole'){ ctx.fillStyle='#071b36'; ctx.fillRect(Math.floor(o.x),G,o.w,18); } else { ctx.fillStyle='#d9f0ff'; ctx.fillRect(Math.floor(o.x),G-o.h,o.w,o.h); ctx.fillStyle='#b7ddff'; ctx.fillRect(Math.floor(o.x)+6,G-o.h+8,Math.max(0,o.w-12),Math.max(0,o.h-12)); } }
+      const p = st.player; ctx.save(); ctx.translate(Math.floor(p.x),Math.floor(p.y)); ctx.fillStyle='#071b36'; roundRect(ctx,0,0,p.w,p.h,10,true); ctx.fillStyle='#fff'; roundRect(ctx,12,24,p.w-24,p.h-52,8,true); ctx.fillStyle='#ffb74d'; ctx.fillRect(Math.floor(p.w/2)-8,40,16,8); ctx.restore();
+      for(const pt of st.particles){ ctx.fillStyle = pt.c; ctx.fillRect(Math.floor(pt.x),Math.floor(pt.y),3,3); }
+      ctx.fillStyle='#041028'; ctx.font='20px monospace'; ctx.fillText('Score: ' + Math.floor(st.score), 18, 36);
+    }
+    function roundRect(ctx,x,y,w,h,r,fill){ if(!r) r=6; ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); if(fill) ctx.fill(); else ctx.stroke(); }
+    reset();
+    return { reset, step, renderTo, W, H };
+  }
+  return make();
+}
+
+/* Preview wiring */
+(function preview(){
+  const preview = document.getElementById('gamePreview');
+  preview.width = 760; preview.height = 320;
+  const engine = createRunnerEngine(760,320);
+  const keys = {};
+  function bind(id, downKeys, upKeys, restart){
+    const el = document.getElementById(id); if(!el) return;
+    el.addEventListener('pointerdown', e=>{ e.preventDefault(); (downKeys||[]).forEach(k=> keys[k]=true); if(restart) engine.reset(); }, {passive:false});
+    const up = e=>{ e.preventDefault(); (upKeys||downKeys||[]).forEach(k=> keys[k]=false); };
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('pointerleave', up);
+  }
+  bind('leftBtn',['ArrowLeft'],['ArrowLeft']);
+  bind('rightBtn',['ArrowRight'],['ArrowRight']);
+  bind('jumpBtn',['ArrowUp','KeyW'],['ArrowUp','KeyW']);
+  bind('smashBtn',['Space'],['Space']);
+  bind('restartBtn',[],[], true);
+
+  window.addEventListener('keydown', e=>{ if(['ArrowUp','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault(); keys[e.code||e.key]=true; });
+  window.addEventListener('keyup', e=> keys[e.code||e.key]=false);
+
+  (function loop(){ engine.step(keys); engine.renderTo(preview.getContext('2d'), engine.step(keys)); requestAnimationFrame(loop); })();
+})();
+
+/* Modal/fullscreen wiring */
+(function modal(){
+  const modal = document.getElementById('gameModal');
+  const openBtns = [document.getElementById('openModalBtn'), document.getElementById('playFullscreen')];
+  const closeBtn = document.getElementById('closeModalBtn');
+  const enterFsBtn = document.getElementById('enterFsBtn');
+  const modalInner = document.getElementById('modalInner');
+  const canvas = document.getElementById('gameCanvas');
+  canvas.width = 1280; canvas.height = 640;
+  const engine = createRunnerEngine(1280,640);
+  const keys = {};
+  let raf = null;
+
+  function keyDown(e){ if(['ArrowUp','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault(); keys[e.code||e.key]=true; }
+  function keyUp(e){ keys[e.code||e.key]=false; }
+
+  function attachPreviewButtonMapping(){
+    const map = { leftBtn:['ArrowLeft'], rightBtn:['ArrowRight'], jumpBtn:['ArrowUp','KeyW'], smashBtn:['Space'], restartBtn:[] };
+    Object.keys(map).forEach(id=>{
+      const el = document.getElementById(id); if(!el) return;
+      el._down = e=>{ e.preventDefault(); map[id].forEach(k=> keys[k]=true); if(id==='restartBtn') engine.reset(); };
+      el._up = e=>{ e.preventDefault(); map[id].forEach(k=> keys[k]=false); };
+      el.addEventListener('pointerdown', el._down); el.addEventListener('pointerup', el._up); el.addEventListener('pointercancel', el._up); el.addEventListener('pointerleave', el._up);
+    });
+  }
+  function detachPreviewButtonMapping(){ ['leftBtn','rightBtn','jumpBtn','smashBtn','restartBtn'].forEach(id=>{ const el=document.getElementById(id); if(!el) return; if(el._down){ el.removeEventListener('pointerdown', el._down); el._down=null;} if(el._up){ el.removeEventListener('pointerup', el._up); el.removeEventListener('pointercancel', el._up); el.removeEventListener('pointerleave', el._up); el._up=null; } }); }
+
+  openBtns.forEach(b=>{ if(!b) return; b.addEventListener('click', ()=>{ modal.classList.add('open'); document.documentElement.style.overflow='hidden'; window.addEventListener('keydown', keyDown); window.addEventListener('keyup', keyUp); attachPreviewButtonMapping(); engine.reset(); function loop(){ engine.step(keys); engine.renderTo(canvas.getContext('2d'), engine.step(keys)); raf = requestAnimationFrame(loop); } loop(); }); });
+
+  closeBtn.addEventListener('click', ()=>{ modal.classList.remove('open'); document.documentElement.style.overflow=''; window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); detachPreviewButtonMapping(); if(raf) cancelAnimationFrame(raf); });
+
+  enterFsBtn.addEventListener('click', async ()=>{ try{ if(modalInner.requestFullscreen) await modalInner.requestFullscreen(); else if(modalInner.webkitRequestFullscreen) await modalInner.webkitRequestFullscreen(); }catch(e){} });
+
+  window.addEventListener('keydown', e=>{ if(e.key==='Escape' && modal.classList.contains('open')){ modal.classList.remove('open'); document.documentElement.style.overflow=''; window.removeEventListener('keydown', keyDown); window.removeEventListener('keyup', keyUp); detachPreviewButtonMapping(); if(raf) cancelAnimationFrame(raf); } });
+})();
+
+/* Prevent page scroll while interacting with canvases on touch */
+['gamePreview','gameCanvas'].forEach(id=>{ const el=document.getElementById(id); if(!el) return; el.addEventListener('touchstart', e=> e.preventDefault(), {passive:false}); });
+
+/* UI entrance */
+document.querySelectorAll('.card').forEach((c,i)=>{ c.style.transform='translateY(8px)'; c.style.opacity='0'; c.style.transition='all .42s cubic-bezier(.2,.9,.2,1)'; setTimeout(()=>{ c.style.transform='translateY(0)'; c.style.opacity='1'; }, 90 + i*40); });
+
+/* Iceberg parallax & persistent effect */
+const iceberg1 = document.getElementById('iceberg-1');
+const iceberg2 = document.getElementById('iceberg-2');
+const iceberg3 = document.getElementById('iceberg-3');
+
+function updateParallax(){
+  const s = window.scrollY || window.pageYOffset;
+  iceberg1.style.transform = `translateY(${s * -0.05}px)`;
+  iceberg1.style.opacity = `${0.46 + Math.min(0.24, s/2000)}`;
+  iceberg2.style.transform = `translateY(${s * -0.03}px)`;
+  iceberg2.style.opacity = `${0.32 + Math.min(0.18, s/2500)}`;
+  iceberg3.style.transform = `translateY(${s * -0.015}px)`;
+  iceberg3.style.opacity = `${0.28 + Math.min(0.14, s/3000)}`;
+}
+window.addEventListener('scroll', updateParallax, {passive:true});
+updateParallax();
+
+/* Safe external targets */
+document.querySelectorAll('a[target="_blank"]').forEach(a=> a.setAttribute('rel','noopener'));
+</script>
+</body>
+</html>
